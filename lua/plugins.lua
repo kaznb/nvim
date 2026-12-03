@@ -166,23 +166,33 @@ require("lazy").setup({
                 on_open = "panel",
                 map_resize_keys = false,
             },
-            config = function(_, opts) require('litee.calltree').setup(opts) end
+            config = function(_, opts)
+                -- litee-calltree's setup() still uses the deprecated vim.lsp.with();
+                -- swap in an equivalent wrapper while it runs to avoid the warning.
+                local lsp_with = vim.lsp.with
+                vim.lsp.with = function(handler, override)
+                    return function(err, result, ctx, config)
+                        return handler(err, result, ctx, vim.tbl_deep_extend("force", config or {}, override or {}))
+                    end
+                end
+                require('litee.calltree').setup(opts)
+                vim.lsp.with = lsp_with
+            end
         },
-        -- {
-        --     "mistweaverco/kulala.nvim",
-        --     keys = {
-        --         { "<leader>hs", desc = "Send request" },
-        --         { "<leader>ha", desc = "Send all requests" },
-        --         { "<leader>hb", desc = "Open scratchpad" },
-        --     },
-        --     ft = { "http", "rest" },
-        --     opts = {
-        --         -- your configuration comes here
-        --         global_keymaps = true,
-        --         global_keymaps_prefix = "<leader>h",
-        --         kulala_keymaps_prefix = "",
-        --     },
-        -- },
+        {
+            "mistweaverco/kulala.nvim",
+            keys = {
+                { "<leader>hs", desc = "Send request" },
+                { "<leader>ha", desc = "Send all requests" },
+                { "<leader>hb", desc = "Open scratchpad" },
+            },
+            ft = { "http", "rest" },
+            opts = {
+                global_keymaps = true,
+                global_keymaps_prefix = "<leader>h",
+                kulala_keymaps_prefix = "",
+            },
+        },
         { "EdenEast/nightfox.nvim" },
         {
             "folke/flash.nvim",
@@ -206,6 +216,7 @@ require("lazy").setup({
                 { "yrr", "<cmd>CopyReference line<cr>", mode = { "n", "v" }, desc = "Copy file:line reference" },
             },
         },
+        { "sindrets/diffview.nvim" },
         {
             "NeogitOrg/neogit",
             lazy = true,
@@ -299,5 +310,3 @@ require("lazy").setup({
 
 
 require("mason").setup({})
-require('litee.lib').setup({})
-require('litee.calltree').setup({})

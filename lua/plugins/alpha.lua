@@ -16,4 +16,4 @@ dashboard.section.buttons.val = {
 
 dashboard.section.footer.val = ""
 
-alpha.setup(dashboard.opts)
+-- alpha.setup(dashboard.opts)

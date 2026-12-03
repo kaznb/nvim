@@ -46,9 +46,14 @@ end
 
 local capabilities = require("cmp_nvim_lsp").default_capabilities(vim.lsp.protocol.make_client_capabilities())
 
-require("lspconfig")["gopls"].setup({
+-- Defaults shared by every server. Server cmd/filetypes/root_markers come from
+-- nvim-lspconfig's lsp/*.lua files; these settings are merged on top.
+vim.lsp.config("*", {
     capabilities = capabilities,
     on_attach = on_attach,
+})
+
+vim.lsp.config("gopls", {
     settings = {
         gopls = {
             buildFlags = { "-tags=integration" },
@@ -75,12 +80,7 @@ require("lspconfig")["gopls"].setup({
     },
 })
 
-local runtime_path = vim.split(package.path, ";", {})
-table.insert(runtime_path, "lua/?.lua")
-table.insert(runtime_path, "lua/?/init.lua")
-require("lspconfig")["lua_ls"].setup({
-    capabilities = capabilities,
-    on_attach = on_attach,
+vim.lsp.config("lua_ls", {
     settings = {
         Lua = {
             workspace = {
@@ -103,3 +103,5 @@ require("lspconfig")["lua_ls"].setup({
         },
     },
 })
+
+vim.lsp.enable({ "gopls", "lua_ls" })
